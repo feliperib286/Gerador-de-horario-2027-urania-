@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>✨ Gerador de Horário 2027 — Urânia+ para Excel</title>
+  <title>✨ Gerador Universal de Horário Escolar — Urânia+ para Excel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -13,13 +13,10 @@
     :root {
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
-      --accent: #f59e0b;
       --mint: #10b981;
-      --pink: #ec4899;
       --text: #1e293b;
       --muted: #64748b;
       --card: #ffffff;
-      --border: #e2e8f0;
     }
 
     * {
@@ -41,7 +38,6 @@
       overflow-x: hidden;
     }
 
-    /* Bolhas decorativas suaves no fundo */
     body::before,
     body::after {
       content: '';
@@ -52,37 +48,22 @@
       opacity: 0.45;
       pointer-events: none;
     }
-    body::before {
-      width: 320px;
-      height: 320px;
-      background: #93c5fd;
-      top: -80px;
-      left: -80px;
-    }
-    body::after {
-      width: 360px;
-      height: 360px;
-      background: #fde047;
-      bottom: -100px;
-      right: -80px;
-    }
+    body::before { width: 320px; height: 320px; background: #93c5fd; top: -80px; left: -80px; }
+    body::after { width: 360px; height: 360px; background: #fde047; bottom: -100px; right: -80px; }
 
     .card {
       position: relative;
       z-index: 1;
       background: var(--card);
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       border-radius: 24px;
       padding: 2.2rem;
       box-shadow: 0 20px 45px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
       border: 3px solid rgba(255, 255, 255, 0.9);
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 1.6rem;
-    }
+    .header { text-align: center; margin-bottom: 1.5rem; }
 
     .badge {
       display: inline-block;
@@ -93,7 +74,6 @@
       padding: 0.35rem 0.9rem;
       border-radius: 999px;
       margin-bottom: 0.7rem;
-      letter-spacing: 0.3px;
     }
 
     h1 {
@@ -106,18 +86,35 @@
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       line-height: 1.5;
-      max-width: 580px;
+      max-width: 600px;
       margin: 0 auto;
     }
 
-    /* Passo a passo lúdico */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+    }
+
     .steps {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.75rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.4rem;
     }
 
     .step {
@@ -126,58 +123,12 @@
       border-radius: 14px;
       padding: 0.75rem;
       text-align: center;
-      font-size: 0.84rem;
       transition: transform 0.2s ease;
     }
     .step:hover { transform: translateY(-3px); }
     .step-icon { font-size: 1.45rem; display: block; margin-bottom: 0.25rem; }
     .step strong { display: block; color: var(--text); font-size: 0.88rem; }
     .step span { color: var(--muted); font-size: 0.78rem; }
-
-    .status-wrapper {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.86rem;
-      font-weight: 700;
-      padding: 0.5rem 1rem;
-      border-radius: 999px;
-    }
-    .status-ok { background: #dcfce7; color: #166534; border: 1.5px solid #86efac; }
-    .status-warn { background: #fef9c3; color: #854d0e; border: 1.5px solid #fde047; }
-    .status-err { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; }
-
-    .fallback-box {
-      border: 2px dashed #fbbf24;
-      border-radius: 14px;
-      padding: 1rem 1.15rem;
-      margin-bottom: 1.25rem;
-      background: #fffbeb;
-      font-size: 0.88rem;
-      text-align: center;
-    }
-    .fallback-box label {
-      display: inline-block;
-      margin-top: 0.6rem;
-      background: #ffffff;
-      border: 2px solid #f59e0b;
-      padding: 0.45rem 0.95rem;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 800;
-      color: #b45309;
-      transition: all 0.2s;
-    }
-    .fallback-box label:hover {
-      background: #fef3c7;
-      transform: scale(1.02);
-    }
 
     .dropzone {
       border: 3px dashed #93c5fd;
@@ -195,26 +146,9 @@
       background: #dbeafe;
       transform: scale(1.01);
     }
-    .dropzone-icon {
-      font-size: 2.5rem;
-      display: block;
-      margin-bottom: 0.4rem;
-      transition: transform 0.25s ease;
-    }
-    .dropzone:hover .dropzone-icon {
-      transform: translateY(-4px) rotate(-4deg);
-    }
-    .dropzone strong {
-      display: block;
-      color: var(--primary-dark);
-      font-size: 1.05rem;
-      margin-bottom: 0.25rem;
-    }
-    .dropzone span {
-      font-size: 0.88rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .dropzone-icon { font-size: 2.5rem; display: block; margin-bottom: 0.4rem; }
+    .dropzone strong { display: block; color: var(--primary-dark); font-size: 1.05rem; margin-bottom: 0.25rem; }
+    .dropzone span { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
 
     input[type="file"] { display: none; }
 
@@ -229,7 +163,6 @@
       font-family: 'Fredoka', 'Nunito', sans-serif;
       font-size: 1.12rem;
       font-weight: 600;
-      letter-spacing: 0.3px;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
       transition: all 0.25s ease;
@@ -239,12 +172,7 @@
       transform: translateY(-2px);
       box-shadow: 0 12px 24px rgba(16, 185, 129, 0.28);
     }
-    .btn:active:not(:disabled) { transform: translateY(0); }
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
     .summary {
       margin-top: 1.35rem;
@@ -257,10 +185,7 @@
       display: none;
       animation: popIn 0.3s ease;
     }
-    .summary.error {
-      background: #fef2f2;
-      border-color: #fca5a5;
-    }
+    .summary.error { background: #fef2f2; border-color: #fca5a5; }
     .summary h3 {
       font-family: 'Fredoka', 'Nunito', sans-serif;
       font-size: 1.08rem;
@@ -293,12 +218,19 @@
 <body>
   <div class="card">
     <div class="header">
-      <div class="badge">✨ Gestão Escolar Descomplicada • 2027</div>
+      <div class="badge">✨ Universal • Qualquer Escola • Sem Modelo Fixo</div>
       <h1>🗓️ Gerador de Horário Mágico</h1>
       <p class="subtitle">
-        Transforme a planilha <strong>Horário - Turmas Geral</strong> do Urânia+ em um Excel
-        automatizado com <strong>Horário Individual</strong>, <strong>ATPC</strong> e <strong>Quadro Resumo</strong> em segundos!
+        Envie a planilha <strong>Horário - Turmas Geral</strong> do Urânia+.
+        O sistema detecta automaticamente seus turnos, turmas e horários e cria o Excel completo
+        com <strong>Horário Individual</strong>, <strong>ATPC</strong> e <strong>Quadro Resumo</strong>!
       </p>
+      <div class="pills">
+        <span class="pill">☀️ Manhã</span>
+        <span class="pill">🌤️ Tarde</span>
+        <span class="pill">🌙 Noite</span>
+        <span class="pill">🏫 Integral (PEI)</span>
+      </div>
     </div>
 
     <div class="steps">
@@ -309,27 +241,14 @@
       </div>
       <div class="step">
         <span class="step-icon">🪄</span>
-        <strong>2. Mágica local</strong>
-        <span>Tudo no seu navegador</span>
+        <strong>2. Leitura automática</strong>
+        <span>Identifica turnos e turmas</span>
       </div>
       <div class="step">
         <span class="step-icon">🎉</span>
         <strong>3. Baixe pronto!</strong>
         <span>Com ATPC e resumo</span>
       </div>
-    </div>
-
-    <div class="status-wrapper">
-      <div id="templateStatus" class="status-pill status-warn">
-        ⏳ Procurando modelo_horario_2027.xlsx...
-      </div>
-    </div>
-
-    <div id="fallbackBox" class="fallback-box" style="display: none;">
-      <strong>💡 Modo local detectado!</strong> Selecione o arquivo <code>modelo_horario_2027.xlsx</code> manualmente:<br />
-      <label for="templateInput">📂 Escolher modelo (.xlsx)</label>
-      <input type="file" id="templateInput" accept=".xlsx" />
-      <div id="templateFileName" style="margin-top: 6px; color: var(--muted); font-weight: 700;"></div>
     </div>
 
     <div class="dropzone" id="dropzone">
@@ -339,60 +258,23 @@
       <input type="file" id="uraniaInput" accept=".xlsx" />
     </div>
 
-    <button class="btn" id="generateBtn" disabled>🚀 Gerar e Baixar Planilha 2027</button>
+    <button class="btn" id="generateBtn" disabled>🚀 Gerar e Baixar Planilha Automatizada</button>
 
     <div class="summary" id="summaryBox"></div>
 
     <div class="footer-note">
-      🔒 Privacidade garantida: seus dados não são enviados para nenhum servidor.
-      <br>Página do Github desenvolvida por Felipe Ribeiro </br>
+      🔒 Privacidade garantida: todo o processamento acontece no seu navegador, sem enviar dados para servidores.
     </div>
   </div>
 
   <script>
-    const TEMPLATE_PATH = './modelo_horario_2027.xlsx';
-
-    let templateBuffer = null;
     let uraniaFile = null;
 
-    const templateStatus = document.getElementById('templateStatus');
-    const fallbackBox = document.getElementById('fallbackBox');
-    const templateInput = document.getElementById('templateInput');
-    const templateFileName = document.getElementById('templateFileName');
     const dropzone = document.getElementById('dropzone');
     const uraniaInput = document.getElementById('uraniaInput');
     const uraniaFileName = document.getElementById('uraniaFileName');
     const generateBtn = document.getElementById('generateBtn');
     const summaryBox = document.getElementById('summaryBox');
-
-    async function loadTemplateFromRepo() {
-      try {
-        const res = await fetch(TEMPLATE_PATH);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        templateBuffer = await res.arrayBuffer();
-        templateStatus.className = 'status-pill status-ok';
-        templateStatus.textContent = '✅ Modelo base pronto! (modelo_horario_2027.xlsx)';
-        updateButtonState();
-      } catch (err) {
-        templateStatus.className = 'status-pill status-warn';
-        templateStatus.textContent = '📂 Selecione o modelo base abaixo para começar';
-        fallbackBox.style.display = 'block';
-      }
-    }
-
-    function updateButtonState() {
-      generateBtn.disabled = !(templateBuffer && uraniaFile);
-    }
-
-    templateInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      templateBuffer = await file.arrayBuffer();
-      templateFileName.textContent = '✅ ' + file.name;
-      templateStatus.className = 'status-pill status-ok';
-      templateStatus.textContent = '✅ Modelo base carregado!';
-      updateButtonState();
-    });
 
     dropzone.addEventListener('click', () => uraniaInput.click());
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -409,7 +291,7 @@
     function setUraniaFile(file) {
       uraniaFile = file;
       uraniaFileName.textContent = '📄 Arquivo pronto: ' + file.name;
-      updateButtonState();
+      generateBtn.disabled = false;
     }
 
     function cleanStr(val) {
@@ -428,65 +310,507 @@
       return String(v);
     }
 
-    function parseUraniaCell(cell) {
-      const raw = getCellText(cell).replace(/\u00a0/g, ' ').trim();
-      if (!raw || raw.toLowerCase() === 'intervalo') return { disc: '', prof: '' };
-      const lines = raw.split(/\r?\n/).map(cleanStr).filter(Boolean);
-      return { disc: lines[0] || '', prof: lines[1] || '' };
+    function normalizeDay(raw) {
+      const s = cleanStr(raw).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (s.startsWith('SEG')) return '2ª FEIRA';
+      if (s.startsWith('TER')) return '3ª FEIRA';
+      if (s.startsWith('QUA')) return '4ª FEIRA';
+      if (s.startsWith('QUI')) return '5ª FEIRA';
+      if (s.startsWith('SEX')) return '6ª FEIRA';
+      if (s.startsWith('SAB')) return 'SÁBADO';
+      return cleanStr(raw).toUpperCase();
     }
 
-    function mapUraniaHeader(rawHeader) {
-      const h = cleanStr(rawHeader).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function sanitizeSheetName(name) {
+      return name.replace(/[\\/*?:[\]]/g, '').trim().slice(0, 31);
+    }
 
-      if (h.includes('6') && h.includes('ANO A')) return { turma: '6° ANO A', turno: 'M', grupo: 'M_0930', col: 2 };
-      if (h.includes('7') && h.includes('ANO A')) return { turma: '7° ANO A', turno: 'M', grupo: 'M_0930', col: 3 };
-      if (h.includes('8') && h.includes('ANO A')) return { turma: '8° ANO A', turno: 'M', grupo: 'M_0930', col: 4 };
-      if (h.includes('9') && h.includes('ANO A')) return { turma: '9° ANO A', turno: 'M', grupo: 'M_0930', col: 5 };
+    function colLetter(n) {
+      let s = '';
+      while (n > 0) {
+        const m = (n - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
 
-      if (h.includes('3') && h.includes('SERIE B') && h.includes('ADM')) return { turma: '3ª SÉRIE B ADM', turno: 'M', grupo: 'M_0930', col: 6 };
-      if (h.includes('3') && h.includes('SERIE C') && h.includes('LOG')) return { turma: '3ª SÉRIE C LOG', turno: 'M', grupo: 'M_0930', col: 7 };
+    function escapeFormulaStr(str) {
+      return String(str).replace(/"/g, '""');
+    }
 
-      if (h.includes('1') && h.includes('SERIE A')) return { turma: '1ª SÉRIE A', turno: 'M', grupo: 'M_1020', col: 9 };
-      if (h.includes('1') && h.includes('SERIE B') && h.includes('LOG')) return { turma: '1ª SÉRIE B LOG', turno: 'M', grupo: 'M_1020', col: 10 };
-      if (h.includes('1') && h.includes('SERIE C') && h.includes('LOG')) return { turma: '1ª SÉRIE C LOG', turno: 'M', grupo: 'M_1020', col: 11 };
-      if (h.includes('2') && h.includes('SERIE A') && h.includes('LOG')) return { turma: '2ª SÉRIE A LOG', turno: 'M', grupo: 'M_1020', col: 12 };
-      if (h.includes('2') && h.includes('SERIE B')) return { turma: '2ª SÉRIE B', turno: 'M', grupo: 'M_1020', col: 13 };
-      if (h.includes('3') && h.includes('SERIE A')) return { turma: '3ª SÉRIE A', turno: 'M', grupo: 'M_1020', col: 14 };
+    const thinBorder = {
+      top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+    };
 
-      if (h.includes('6') && h.includes('ANO B')) return { turma: '6° ANO B', turno: 'T', grupo: 'T_1440', col: 2 };
-      if (h.includes('6') && h.includes('ANO C')) return { turma: '6° ANO C', turno: 'T', grupo: 'T_1440', col: 3 };
-      if (h.includes('7') && h.includes('ANO B')) return { turma: '7° ANO B', turno: 'T', grupo: 'T_1440', col: 4 };
-      if (h.includes('7') && h.includes('ANO C')) return { turma: '7° ANO C', turno: 'T', grupo: 'T_1440', col: 5 };
-
-      if (h.includes('8') && h.includes('ANO B')) return { turma: '8° ANO B', turno: 'T', grupo: 'T_1530', col: 7 };
-      if (h.includes('8') && h.includes('ANO C')) return { turma: '8° ANO C', turno: 'T', grupo: 'T_1530', col: 8 };
-      if (h.includes('9') && h.includes('ANO B')) return { turma: '9° ANO B', turno: 'T', grupo: 'T_1530', col: 9 };
-      if (h.includes('9') && h.includes('ANO C')) return { turma: '9° ANO C', turno: 'T', grupo: 'T_1530', col: 10 };
-
-      return null;
+    function styleHeader(cell, bgArgb = 'FF1F4E78', fgArgb = 'FFFFFFFF', size = 11) {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+      cell.font = { name: 'Calibri', size, bold: true, color: { argb: fgArgb } };
+      cell.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+      cell.border = thinBorder;
     }
 
     generateBtn.addEventListener('click', async () => {
       generateBtn.disabled = true;
-      generateBtn.textContent = '🪄 Fazendo a mágica... aguarde!';
+      generateBtn.textContent = '🪄 Criando sua planilha personalizada...';
       summaryBox.style.display = 'none';
       summaryBox.classList.remove('error');
 
       try {
-        const wbUrania = new ExcelJS.Workbook();
-        await wbUrania.xlsx.load(await uraniaFile.arrayBuffer());
-        const wsU = wbUrania.worksheets[0];
+        // 1. Ler o arquivo do Urânia+
+        const wbU = new ExcelJS.Workbook();
+        await wbU.xlsx.load(await uraniaFile.arrayBuffer());
+        const wsU = wbU.worksheets[0];
 
-        const dayNames = ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
-        const dayStarts = [];
-        for (let r = 1; r <= wsU.rowCount; r++) {
-          const val = cleanStr(getCellText(wsU.getCell(r, 2))).toUpperCase().slice(0, 3);
-          if (dayNames.includes(val) && dayStarts.length < 5) {
-            dayStarts.push(r);
+        // Encontrar linha de cabeçalho ("TURMAS")
+        let headerRow = 2;
+        for (let r = 1; r <= Math.min(10, wsU.rowCount); r++) {
+          const rowText = [1, 2, 3, 4].map(c => cleanStr(getCellText(wsU.getCell(r, c))).toUpperCase()).join(' ');
+          if (rowText.includes('TURMA')) {
+            headerRow = r;
+            break;
           }
         }
-        if (dayStarts.length !== 5) {
-          throw new Error('Não encontrei os 5 dias da semana (Seg a Sex) na coluna B do arquivo do Urânia+.');
+
+        // Ler todas as turmas a partir da coluna 5 (E)
+        const turmas = [];
+        for (let c = 5; c <= wsU.columnCount; c++) {
+          const nome = cleanStr(getCellText(wsU.getCell(headerRow, c)));
+          if (nome) turmas.push({ col: c, nome });
+        }
+        if (!turmas.length) {
+          throw new Error('Não encontrei nenhuma turma na linha de cabeçalho do arquivo do Urânia+.');
         }
 
-        const col
+        // Estruturas dinâmicas
+        const turnosOrder = [];
+        const daysOrder = [];
+        const allTimesSet = new Set();
+        const atribuicoesMap = new Map();
+        const professoresSet = new Set();
+
+        // turnoData[turno] = { turmasSet: Set, days: Map<day, Array<{time, cells: Map<turma, {disc, prof, isInterval}>}>> }
+        const turnoData = new Map();
+
+        let currentDay = '';
+        let currentTurno = '';
+
+        for (let r = headerRow + 1; r <= wsU.rowCount; r++) {
+          const rawDay = cleanStr(getCellText(wsU.getCell(r, 2)));
+          const rawTurno = cleanStr(getCellText(wsU.getCell(r, 3)));
+          const rawTime = cleanStr(getCellText(wsU.getCell(r, 4)));
+
+          if (rawDay) {
+            currentDay = normalizeDay(rawDay);
+            if (!daysOrder.includes(currentDay)) daysOrder.push(currentDay);
+          }
+          if (rawTurno) {
+            currentTurno = rawTurno;
+            if (!turnosOrder.includes(currentTurno)) turnosOrder.push(currentTurno);
+          }
+          if (!currentDay || !currentTurno || !rawTime) continue;
+
+          allTimesSet.add(rawTime);
+
+          if (!turnoData.has(currentTurno)) {
+            turnoData.set(currentTurno, { turmasSet: new Set(), days: new Map() });
+          }
+          const tObj = turnoData.get(currentTurno);
+          if (!tObj.days.has(currentDay)) {
+            tObj.days.set(currentDay, []);
+          }
+
+          const rowCells = new Map();
+          let hasAnyContent = false;
+
+          for (const t of turmas) {
+            const raw = getCellText(wsU.getCell(r, t.col)).replace(/\u00a0/g, ' ').trim();
+            if (!raw) continue;
+            hasAnyContent = true;
+
+            if (raw.toLowerCase() === 'intervalo') {
+              rowCells.set(t.nome, { disc: 'INTERVALO', prof: '', isInterval: true });
+            } else {
+              const lines = raw.split(/\r?\n/).map(cleanStr).filter(Boolean);
+              const disc = lines[0] || '';
+              const prof = lines[1] || '';
+              if (disc) {
+                tObj.turmasSet.add(t.nome);
+                rowCells.set(t.nome, { disc, prof, isInterval: false });
+                const key = `${t.nome}|||${disc}`;
+                if (!atribuicoesMap.has(key) || (prof && !atribuicoesMap.get(key).prof)) {
+                  atribuicoesMap.set(key, { turma: t.nome, disc, prof });
+                }
+                if (prof) professoresSet.add(prof);
+              }
+            }
+          }
+
+          if (hasAnyContent) {
+            tObj.days.get(currentDay).push({ time: rawTime, cells: rowCells });
+          }
+        }
+
+        if (!turnosOrder.length) {
+          throw new Error('Não encontrei turnos/horários válidos na planilha do Urânia+.');
+        }
+
+        const sortedAtr = Array.from(atribuicoesMap.values()).sort((a, b) =>
+          a.turma.localeCompare(b.turma, 'pt-BR') || a.disc.localeCompare(b.disc, 'pt-BR')
+        );
+        const sortedProfs = Array.from(professoresSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        const sortedTimes = Array.from(allTimesSet);
+
+        // 2. Criar o novo Workbook do zero
+        const wb = new ExcelJS.Workbook();
+        wb.calcProperties.fullCalcOnLoad = true;
+
+        // --- ABA 1: Atribuição ---
+        const wsAtr = wb.addWorksheet('Atribuição');
+        wsAtr.columns = [
+          { header: 'Turma', width: 32 },
+          { header: 'Disciplina', width: 36 },
+          { header: 'Professor', width: 38 }
+        ];
+        [1, 2, 3].forEach(c => styleHeader(wsAtr.getCell(1, c)));
+        wsAtr.getRow(1).height = 24;
+
+        sortedAtr.forEach((item, i) => {
+          const r = i + 2;
+          wsAtr.getCell(r, 1).value = item.turma;
+          wsAtr.getCell(r, 2).value = item.disc;
+          wsAtr.getCell(r, 3).value = item.prof || null;
+          [1, 2, 3].forEach(c => {
+            wsAtr.getCell(r, c).border = thinBorder;
+            wsAtr.getCell(r, c).font = { name: 'Calibri', size: 10 };
+          });
+        });
+        wsAtr.autoFilter = 'A1:C1';
+
+        // --- ABA 2: DOCENTES ---
+        const wsDoc = wb.addWorksheet('DOCENTES');
+        wsDoc.columns = [{ header: 'PROFESSORES', width: 40 }];
+        styleHeader(wsDoc.getCell(1, 1));
+        wsDoc.getRow(1).height = 24;
+        sortedProfs.forEach((p, i) => {
+          const cell = wsDoc.getCell(i + 2, 1);
+          cell.value = p;
+          cell.border = thinBorder;
+          cell.font = { name: 'Calibri', size: 10 };
+        });
+
+        // --- ABA 3: ATPC_Docentes ---
+        const wsAtpc = wb.addWorksheet('ATPC_Docentes');
+        wsAtpc.columns = [
+          { header: 'Professor', width: 38 },
+          { header: 'Dia', width: 16 },
+          { header: 'Horário', width: 16 },
+          { header: 'Tipo / Observação (ex: ATPC Escola, ATPC Área)', width: 36 }
+        ];
+        [1, 2, 3, 4].forEach(c => styleHeader(wsAtpc.getCell(1, c)));
+        wsAtpc.getRow(1).height = 24;
+
+        if (sortedProfs.length && daysOrder.length && sortedTimes.length) {
+          wsAtpc.getCell(2, 1).value = sortedProfs[0];
+          wsAtpc.getCell(2, 2).value = daysOrder[0];
+          wsAtpc.getCell(2, 3).value = sortedTimes[0];
+          wsAtpc.getCell(2, 4).value = 'ATPC Escola (exemplo)';
+        }
+
+        const daysFormula = `"${daysOrder.join(',')}"`;
+        const timesFormula = `"${sortedTimes.slice(0, 30).join(',')}"`;
+
+        for (let r = 2; r <= 200; r++) {
+          [1, 2, 3, 4].forEach(c => { wsAtpc.getCell(r, c).border = thinBorder; });
+          wsAtpc.getCell(r, 1).dataValidation = { type: 'list', allowBlank: true, formulae: ['=DOCENTES!$A$2:$A$200'] };
+          wsAtpc.getCell(r, 2).dataValidation = { type: 'list', allowBlank: true, formulae: [daysFormula] };
+          wsAtpc.getCell(r, 3).dataValidation = { type: 'list', allowBlank: true, formulae: [timesFormula] };
+        }
+
+        // --- ABA 4: Horário_Individual (criada agora para ficar na frente, preenchida após as grades) ---
+        const wsInd = wb.addWorksheet('Horário_Individual');
+
+        // --- ABAS DINÂMICAS POR TURNO ---
+        // Guarda metadados de cada turno para montar o Horário_Individual e o Quadro Resumo
+        const turnoMeta = [];
+        const maxAtrRow = Math.max(sortedAtr.length + 100, 500);
+
+        for (const turno of turnosOrder) {
+          const tObj = turnoData.get(turno);
+          const activeTurmas = turmas.map(t => t.nome).filter(nome => tObj.turmasSet.has(nome));
+          if (!activeTurmas.length) continue;
+
+          const baseName = sanitizeSheetName(`Grade_Base_${turno}`);
+          const horName = sanitizeSheetName(`Horário_${turno}`);
+          const wsBase = wb.addWorksheet(baseName);
+          const wsHor = wb.addWorksheet(horName);
+
+          wsBase.getColumn(1).width = 16;
+          wsHor.getColumn(1).width = 16;
+          activeTurmas.forEach((_, idx) => {
+            wsBase.getColumn(idx + 2).width = 24;
+            wsHor.getColumn(idx + 2).width = 30;
+          });
+
+          const lastColLet = colLetter(activeTurmas.length + 1);
+
+          // Título
+          [wsBase, wsHor].forEach(ws => {
+            ws.mergeCells(`A1:${lastColLet}1`);
+            ws.getCell('A1').value = `HORÁRIO - ${turno.toUpperCase()}`;
+            styleHeader(ws.getCell('A1'), 'FF1F4E78', 'FFFFFFFF', 13);
+            ws.getRow(1).height = 26;
+          });
+
+          let curRow = 2;
+          const rowsForIndividual = [];
+
+          for (const day of daysOrder) {
+            const slots = tObj.days.get(day);
+            if (!slots || !slots.length) continue;
+
+            // Linha do Dia
+            [wsBase, wsHor].forEach(ws => {
+              ws.mergeCells(`A${curRow}:${lastColLet}${curRow}`);
+              ws.getCell(curRow, 1).value = day;
+              styleHeader(ws.getCell(curRow, 1), 'FFD9E1F2', 'FF1F4E78', 11);
+              ws.getRow(curRow).height = 22;
+            });
+            curRow++;
+
+            // Cabeçalho de Turmas
+            const headerRowIdx = curRow;
+            [wsBase, wsHor].forEach(ws => {
+              ws.getCell(curRow, 1).value = 'HORÁRIO';
+              styleHeader(ws.getCell(curRow, 1), 'FF334155', 'FFFFFFFF', 10);
+              activeTurmas.forEach((tNome, i) => {
+                ws.getCell(curRow, i + 2).value = tNome;
+                styleHeader(ws.getCell(curRow, i + 2), 'FF334155', 'FFFFFFFF', 10);
+              });
+              ws.getRow(curRow).height = 26;
+            });
+            curRow++;
+
+            // Linhas de Horário
+            for (const slot of slots) {
+              wsBase.getCell(curRow, 1).value = slot.time;
+              wsHor.getCell(curRow, 1).value = slot.time;
+              [wsBase, wsHor].forEach(ws => {
+                const c = ws.getCell(curRow, 1);
+                c.font = { name: 'Calibri', size: 10, bold: true };
+                c.alignment = { horizontal: 'center', vertical: 'center' };
+                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+                c.border = thinBorder;
+              });
+
+              activeTurmas.forEach((tNome, i) => {
+                const colIdx = i + 2;
+                const cLet = colLetter(colIdx);
+                const coord = `${cLet}${curRow}`;
+                const info = slot.cells.get(tNome);
+
+                const cBase = wsBase.getCell(curRow, colIdx);
+                const cHor = wsHor.getCell(curRow, colIdx);
+
+                cBase.value = info ? info.disc : null;
+                cBase.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+                cBase.border = thinBorder;
+                cBase.font = { name: 'Calibri', size: 9, bold: info?.isInterval };
+
+                if (info?.isInterval) {
+                  cBase.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+                  cHor.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+                }
+
+                const tEsc = escapeFormulaStr(tNome);
+                cHor.value = {
+                  formula: `IF('${baseName}'!${coord}="","",IF('${baseName}'!${coord}="INTERVALO","INTERVALO",'${baseName}'!${coord}&" - "&_xlfn.XLOOKUP(1,(Atribuição!$A$2:$A$${maxAtrRow}="${tEsc}")*(Atribuição!$B$2:$B$${maxAtrRow}='${baseName}'!${coord}),Atribuição!$C$2:$C$${maxAtrRow},"")))`
+                };
+                cHor.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+                cHor.border = thinBorder;
+                cHor.font = { name: 'Calibri', size: 9 };
+              });
+
+              wsBase.getRow(curRow).height = 24;
+              wsHor.getRow(curRow).height = 28;
+
+              rowsForIndividual.push({
+                day,
+                time: slot.time,
+                rowIdx: curRow,
+                headerRowIdx
+              });
+              curRow++;
+            }
+          }
+
+          turnoMeta.push({
+            turno,
+            baseName,
+            horName,
+            lastColLet,
+            lastRow: curRow - 1,
+            rowsForIndividual
+          });
+        }
+
+        // --- PREENCHER Horário_Individual + QUADRO RESUMO ---
+        wsInd.getColumn(1).width = 24;
+        wsInd.getColumn(2).width = 62;
+        wsInd.getColumn(3).width = 4;
+        wsInd.getColumn(4).width = 28;
+        wsInd.getColumn(5).width = 14;
+
+        wsInd.getCell('A1').value = 'SELECIONE O PROFESSOR:';
+        styleHeader(wsInd.getCell('A1'), 'FF1F4E78', 'FFFFFFFF', 11);
+
+        wsInd.getCell('B1').value = sortedProfs[0] || '';
+        wsInd.getCell('B1').font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF1E3A8A' } };
+        wsInd.getCell('B1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF08A' } };
+        wsInd.getCell('B1').alignment = { horizontal: 'center', vertical: 'center' };
+        wsInd.getCell('B1').border = thinBorder;
+        wsInd.getCell('B1').dataValidation = { type: 'list', allowBlank: true, formulae: ['=DOCENTES!$A$2:$A$200'] };
+        wsInd.getRow(1).height = 26;
+
+        // Quadro Resumo (Colunas D e E)
+        wsInd.mergeCells('D1:E1');
+        wsInd.getCell('D1').value = 'QUADRO RESUMO DO DOCENTE';
+        styleHeader(wsInd.getCell('D1'), 'FF1F4E78', 'FFFFFFFF', 11);
+        wsInd.getCell('E1').border = thinBorder;
+
+        let sumRow = 2;
+        const firstShiftSumRow = sumRow;
+        for (const tm of turnoMeta) {
+          wsInd.getCell(sumRow, 4).value = `Aulas - ${tm.turno}`;
+          wsInd.getCell(sumRow, 4).font = { name: 'Calibri', size: 11 };
+          wsInd.getCell(sumRow, 4).border = thinBorder;
+
+          wsInd.getCell(sumRow, 5).value = {
+            formula: `IF($B$1="",0,COUNTIF('${tm.horName}'!$B$4:$${tm.lastColLet}$${tm.lastRow},"*"&$B$1&"*"))`
+          };
+          wsInd.getCell(sumRow, 5).font = { name: 'Calibri', size: 11, bold: true };
+          wsInd.getCell(sumRow, 5).alignment = { horizontal: 'center', vertical: 'center' };
+          wsInd.getCell(sumRow, 5).border = thinBorder;
+          sumRow++;
+        }
+        const lastShiftSumRow = sumRow - 1;
+
+        // Total de Aulas
+        const totalAulasRow = sumRow;
+        wsInd.getCell(sumRow, 4).value = 'Total de Aulas';
+        wsInd.getCell(sumRow, 5).value = { formula: `SUM(E${firstShiftSumRow}:E${lastShiftSumRow})` };
+        [4, 5].forEach(c => {
+          styleHeader(wsInd.getCell(sumRow, c), 'FFD9E1F2', 'FF1F4E78', 11);
+          if (c === 4) wsInd.getCell(sumRow, c).alignment = { horizontal: 'left', vertical: 'center' };
+        });
+        sumRow++;
+
+        // Total de ATPC
+        const totalAtpcRow = sumRow;
+        wsInd.getCell(sumRow, 4).value = 'Total de ATPC';
+        wsInd.getCell(sumRow, 5).value = { formula: `IF($B$1="",0,COUNTIF(ATPC_Docentes!$A$2:$A$200,$B$1))` };
+        [4, 5].forEach(c => {
+          styleHeader(wsInd.getCell(sumRow, c), 'FFFFF2CC', 'FF7F6000', 11);
+          if (c === 4) wsInd.getCell(sumRow, c).alignment = { horizontal: 'left', vertical: 'center' };
+        });
+        sumRow++;
+
+        // Total Geral
+        wsInd.getCell(sumRow, 4).value = 'Total Geral (Aulas + ATPC)';
+        wsInd.getCell(sumRow, 5).value = { formula: `E${totalAulasRow}+E${totalAtpcRow}` };
+        [4, 5].forEach(c => {
+          styleHeader(wsInd.getCell(sumRow, c), 'FFE2EFDA', 'FF375623', 11);
+          if (c === 4) wsInd.getCell(sumRow, c).alignment = { horizontal: 'left', vertical: 'center' };
+        });
+
+        // Grade Individual (Colunas A e B)
+        let indRow = 3;
+        for (const tm of turnoMeta) {
+          wsInd.mergeCells(`A${indRow}:B${indRow}`);
+          wsInd.getCell(indRow, 1).value = `--- ${tm.turno.toUpperCase()} ---`;
+          styleHeader(wsInd.getCell(indRow, 1), 'FF1F4E78', 'FFFFFFFF', 11);
+          wsInd.getRow(indRow).height = 24;
+          indRow++;
+
+          wsInd.getCell(indRow, 1).value = 'HORÁRIO / DIA';
+          wsInd.getCell(indRow, 2).value = 'AULA ATRIBUÍDA (TURMA - DISCIPLINA) / ATPC';
+          styleHeader(wsInd.getCell(indRow, 1), 'FF334155', 'FFFFFFFF', 10);
+          styleHeader(wsInd.getCell(indRow, 2), 'FF334155', 'FFFFFFFF', 10);
+          indRow++;
+
+          let lastDayPrinted = '';
+          for (const item of tm.rowsForIndividual) {
+            if (item.day !== lastDayPrinted) {
+              wsInd.mergeCells(`A${indRow}:B${indRow}`);
+              wsInd.getCell(indRow, 1).value = item.day;
+              styleHeader(wsInd.getCell(indRow, 1), 'FFD9E1F2', 'FF1F4E78', 10);
+              lastDayPrinted = item.day;
+              indRow++;
+            }
+
+            wsInd.getCell(indRow, 1).value = item.time;
+            wsInd.getCell(indRow, 1).alignment = { horizontal: 'center', vertical: 'center' };
+            wsInd.getCell(indRow, 1).font = { name: 'Calibri', size: 10, bold: true };
+            wsInd.getCell(indRow, 1).border = thinBorder;
+
+            const rSrc = item.rowIdx;
+            const hSrc = item.headerRowIdx;
+            const dayEsc = escapeFormulaStr(item.day);
+
+            const fAula = `IF(ISNUMBER(SEARCH($B$1,'${tm.horName}'!$B${rSrc}:$${tm.lastColLet}${rSrc})),'${tm.horName}'!$B$${hSrc}:$${tm.lastColLet}$${hSrc}&" - "&'${tm.baseName}'!$B${rSrc}:$${tm.lastColLet}${rSrc},"")`;
+            const fAtpc = `IF((ATPC_Docentes!$A$2:$A$200=$B$1)*(ATPC_Docentes!$B$2:$B$200="${dayEsc}")*(ATPC_Docentes!$C$2:$C$200=$A${indRow}),"ATPC"&IF(ATPC_Docentes!$D$2:$D$200<>""," - "&ATPC_Docentes!$D$2:$D$200,""),"")`;
+
+            wsInd.getCell(indRow, 2).value = {
+              formula: `IF($B$1="","",_xlfn.TEXTJOIN(" / ",TRUE,${fAula},${fAtpc}))`
+            };
+            wsInd.getCell(indRow, 2).alignment = { horizontal: 'left', vertical: 'center', wrapText: true };
+            wsInd.getCell(indRow, 2).font = { name: 'Calibri', size: 10 };
+            wsInd.getCell(indRow, 2).border = thinBorder;
+            indRow++;
+          }
+          indRow++;
+        }
+
+        // 3. Exportar e baixar
+        const outBuffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([outBuffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const hoje = new Date().toISOString().slice(0, 10);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `HORARIO_AUTOMATIZADO_${hoje}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+        }
+
+        const semProf = sortedAtr.filter(x => !x.prof).length;
+        summaryBox.innerHTML = `
+          <h3>🎉 Planilha universal gerada com sucesso!</h3>
+          <ul>
+            <li>🕒 <strong>Turnos detectados:</strong> ${turnoMeta.map(t => t.turno).join(', ')}</li>
+            <li>🏫 <strong>Turmas encontradas:</strong> ${turmas.length}</li>
+            <li>📋 <strong>Atribuições importadas:</strong> ${sortedAtr.length} (${semProf} ainda sem professor)</li>
+            <li>👩‍🏫 <strong>Docentes listados:</strong> ${sortedProfs.length}</li>
+          </ul>
+        `;
+        summaryBox.style.display = 'block';
+      } catch (err) {
+        summaryBox.classList.add('error');
+        summaryBox.innerHTML = `<h3>😕 Ops! Algo deu errado</h3><p>${err.message}</p>`;
+        summaryBox.style.display = 'block';
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = '🚀 Gerar e Baixar Planilha Automatizada';
+      }
+    });
+  </script>
+</body>
+</html>
