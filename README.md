@@ -1,53 +1,55 @@
-# Gerador de Horário Escolar Automatizado (Urânia+ → Excel)
+# 🗓️✨ Gerador de Horário Escolar Automatizado (Urânia+ → Excel)
 
-Ferramenta web hospedada no GitHub Pages que lê a planilha **Horário - Turmas Geral** exportada do **Urânia+** e gera automaticamente um arquivo Excel pronto para gestão escolar, com **Horário Individual por Docente**, **Controle de ATPC** e **Quadro Resumo de Aulas**.
+Chega de copiar e colar horários na mão ou quebrar a cabeça montando a grade de cada professor! 🎉
 
-Todo o processamento é feito localmente no navegador usando **ExcelJS** — nenhum dado da escola ou dos professores é enviado para servidores externos.
+Esta ferramenta mágica (hospedada no GitHub Pages) pega a planilha **Horário - Turmas Geral** exportada do **Urânia+** e transforma tudo, em poucos segundos, em um **Excel super organizado e vivo**, com **Horário Individual por Docente**, **Controle de ATPC** e um **Quadro Resumo** que faz as contas para você.
 
----
-
-## O que a planilha gerada oferece
-
-* **Atribuição:** lista consolidada de Turma, Disciplina e Professor (disciplinas sem docente ficam em branco para preenchimento rápido).
-* **DOCENTES:** lista alfabética automática dos professores para alimentar os menus suspensos.
-* **Grade_Base_Manhã / Horário_Manhã** e **Grade_Base_Tarde / Horário_Tarde:** grades completas separadas por turno e respeitando os dois blocos de intervalo.
-* **ATPC_Docentes:** aba dedicada para lançar os horários de ATPC de cada professor com listas suspensas de docente, dia e horário.
-* **Horário_Individual:** basta selecionar o professor na célula `B1` para visualizar todas as aulas da semana, os horários de ATPC e um **Quadro Resumo** automático (Aulas Manhã, Aulas Tarde, Total de Aulas, Total de ATPC e Total Geral).
+🔒 **100% seguro e privado:** toda a mágica acontece direto no seu navegador (com **ExcelJS**). Nenhum dado da sua escola ou dos professores sai do seu computador!
 
 ---
 
-## Como gerar seu horário
+## 🎁 O que vem pronto na sua planilha
 
-1. Exporte do **Urânia+** o arquivo **Horário - Turmas Geral** em formato `.xlsx`.
-2. Acesse a página da ferramenta no GitHub Pages.
-3. Aguarde a confirmação de que o arquivo `modelo_horario_2027.xlsx` foi carregado automaticamente.
-4. Clique ou arraste o arquivo do Urânia+ para a área de upload.
-5. Clique em **Gerar e Baixar Planilha 2027**. O download do arquivo atualizado começa na hora.
+* 📋 **`Atribuição`:** toda a lista de Turma, Disciplina e Professor organizadinha (as aulas ainda sem docente ficam em branco esperando o nome certo).
+* 👩‍🏫 **`DOCENTES`:** lista automática em ordem alfabética com todos os professores para deixar os menus suspensos redondinhos.
+* ☀️ **`Grade_Base_Manhã` / `Horário_Manhã`** e 🌤️ **`Grade_Base_Tarde` / `Horário_Tarde`:** grades separadas por turno, já respeitando os dois blocos de intervalo sem bagunça.
+* 📝 **`ATPC_Docentes`:** um cantinho especial para lançar os horários de ATPC escolhendo professor, dia e horário em listas prontas.
+* 🎯 **`Horário_Individual`:** escolheu o nome do professor na célula `B1`? Pronto! A semana inteira dele aparece na hora, já misturando aulas + ATPC, junto com um **Quadro Resumo** automático (Manhã, Tarde, Total de Aulas, Total de ATPC e Total Geral).
 
 ---
 
-## Como usar a planilha gerada no Excel
+## 🚀 Como gerar seu horário em 5 passinhos
 
-### 1. Consultar o horário individual e o resumo de aulas
+1. 📤 Exporte do **Urânia+** o arquivo **Horário - Turmas Geral** em formato `.xlsx`.
+2. 🌐 Abra a página da ferramenta no GitHub Pages.
+3. ✅ Veja o aviso verde confirmando que o `modelo_horario_2027.xlsx` já está carregado.
+4. 📂 Clique ou arraste o arquivo do Urânia+ para dentro da caixa de envio.
+5. 🎉 Clique em **Gerar e Baixar Planilha 2027** — e pronto, seu Excel novinho já vai baixar automaticamente!
+
+---
+
+## 🧭 Guia rápido para usar a planilha no Excel
+
+### 🔍 1. Ver o horário individual de um professor
 1. Abra a aba **`Horário_Individual`**.
-2. Clique na célula **`B1`** e selecione o nome do professor na lista suspensa.
-3. A grade da semana (manhã e tarde) e o **Quadro Resumo** (colunas `D` e `E`) são atualizados automaticamente.
+2. Clique na célula **`B1`** e escolha o docente na setinha da lista.
+3. Aproveite a mágica: todas as aulas (manhã e tarde) e o **Quadro Resumo** (colunas `D` e `E`) se atualizam sozinhos! ✨
 
-### 2. Cadastrar horários de ATPC
-1. Abra a aba **`ATPC_Docentes`**.
-2. Selecione o **Professor**, o **Dia** (`2ª` a `6ª FEIRA`) e o **Horário** nas listas suspensas.
-3. Na coluna **Tipo / Observação**, informe o tipo (ex.: `ATPC Escola`, `ATPC Área`).
-4. O ATPC aparecerá automaticamente no **`Horário_Individual`** do docente e será somado no **Quadro Resumo**.
+### 📌 2. Lançar horários de ATPC
+1. Vá até a aba **`ATPC_Docentes`**.
+2. Escolha o **Professor**, o **Dia** (`2ª` a `6ª FEIRA`) e o **Horário** nas listas suspensas.
+3. Se quiser, escreva o tipo na coluna **Tipo / Observação** (ex.: `ATPC Escola`, `ATPC Área`).
+4. Volte no **`Horário_Individual`** e veja o ATPC brilhando lá no horário certinho e somado no **Quadro Resumo**! 💛
 
-### 3. Completar aulas sem professor atribuído
+### ✏️ 3. Preencher aulas que ainda estavam sem professor
 1. Abra a aba **`Atribuição`**.
-2. Localize as linhas com a coluna **`Professor`** em branco e digite o nome do docente.
-3. Se for um professor novo, adicione o nome dele também na aba **`DOCENTES`** para que apareça nas listas suspensas.
-4. As abas `Horário_Manhã`, `Horário_Tarde` e `Horário_Individual` se atualizam sozinhas.
+2. Ache as linhas com a coluna **`Professor`** vazia e digite o nome do docente.
+3. Professor novo na escola? Coloque o nome dele na aba **`DOCENTES`** também para aparecer nas listas suspensas.
+4. Todas as outras abas (`Horário_Manhã`, `Horário_Tarde` e `Horário_Individual`) se atualizam na mesma hora! ⚡
 
 ---
 
-## Observações técnicas
+## 💡 Dicas de ouro
 
-* Recomendado abrir o arquivo gerado no **Microsoft Excel (versões 2021 / Microsoft 365)** ou **Excel Web**, pois a planilha utiliza as funções `XLOOKUP` (`PROCX`) e `TEXTJOIN` (`UNIRTEXTO`).
-* Para adaptar para outra escola com nomes de turmas diferentes, basta ajustar a função `mapUraniaHeader` no arquivo `index.html` e os cabeçalhos das abas de grade no `modelo_horario_2027.xlsx`.
+* 💻 Para tudo funcionar perfeitamente, abra o arquivo gerado no **Microsoft Excel (2021 ou Microsoft 365)** ou no **Excel Web**, pois a planilha usa fórmulas modernas (`PROCX` / `XLOOKUP` e `UNIRTEXTO` / `TEXTJOIN`).
+* 🛠️ Quer adaptar para outra escola com nomes de turmas diferentes? É só ajustar a função `mapUraniaHeader` no `index.html` e os nomes das turmas no `modelo_horario_2027.xlsx`.
