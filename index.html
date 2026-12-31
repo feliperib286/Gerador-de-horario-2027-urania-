@@ -299,7 +299,7 @@
     </div>
   </div>
 
-<script>
+  <script>
     let parsedData = null;
 
     const dropzone = document.getElementById('dropzone');
@@ -525,7 +525,6 @@
         const activeTurnos = turnosOrder.filter(t => turnoData.get(t)?.turmasSet.size > 0);
         const semProf = sortedAtr.filter(x => !x.prof).length;
 
-        // Salva os dados prontos em memória
         parsedData = {
           turmas,
           turnosOrder: activeTurnos,
@@ -537,7 +536,6 @@
           semProf
         };
 
-        // Exibe a prévia IMEDIATAMENTE antes de gerar
         uraniaFileName.textContent = '✅ Arquivo validado: ' + file.name;
         summaryBox.innerHTML = `
           <h3>🔎 Prévia do arquivo do Urânia+ (pronto para gerar!)</h3>
@@ -556,7 +554,6 @@
       }
     }
 
-    // Ao clicar no botão, usa os dados já validados para montar e baixar o Excel
     generateBtn.addEventListener('click', async () => {
       if (!parsedData) return;
 
@@ -786,6 +783,7 @@
 
           wsInd.getCell(sumRow, 5).value = {
             formula: `IF($B$1="",0,COUNTIF('${tm.horName}'!$B$4:$${tm.lastColLet}$${tm.lastRow},"* - "&$B$1))`
+          };
           wsInd.getCell(sumRow, 5).font = { name: 'Calibri', size: 11, bold: true };
           wsInd.getCell(sumRow, 5).alignment = { horizontal: 'center', vertical: 'center' };
           wsInd.getCell(sumRow, 5).border = thinBorder;
@@ -851,7 +849,7 @@
             const hSrc = item.headerRowIdx;
             const dayEsc = escapeFormulaStr(item.day);
 
-           // Verifica cada sala individualmente (sem fórmula matricial = sem @) e exige nome exato após " - "
+            // Verifica cada sala individualmente (sem fórmula matricial = sem @) e exige nome exato após " - "
             const aulaChecks = [];
             for (let cIdx = 2; cIdx <= tm.numTurmas + 1; cIdx++) {
               const cL = colLetter(cIdx);
