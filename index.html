@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>✨ Gerador Universal de Horário Escolar — Urânia+ para Excel</title>
+  <title>✨ Gerador de Horário Escolar — Exclusivo Urânia+</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -241,10 +241,10 @@
 <body>
   <div class="card">
     <div class="header">
-      <div class="badge">✨ Universal • Qualquer Escola • Sem Modelo Fixo</div>
+      <div class="badge">✨ Exclusivo para exportação do Urânia+</div>
       <h1>🗓️ Gerador de Horário Mágico</h1>
       <p class="subtitle">
-        Envie a planilha <strong>Horário - Turmas Geral</strong> do Urânia+.
+        Envie somente a planilha <strong>Horário - Turmas Geral (.xlsx)</strong> exportada do Urânia+.
         O sistema detecta automaticamente seus turnos, turmas e horários e cria o Excel completo
         com <strong>Horário Individual</strong>, <strong>ATPC</strong> e <strong>Quadro Resumo</strong>!
       </p>
@@ -260,12 +260,12 @@
       <div class="step">
         <span class="step-icon">📤</span>
         <strong>1. Envie o Urânia+</strong>
-        <span>Arquivo .xlsx geral</span>
+        <span>Horário - Turmas Geral</span>
       </div>
       <div class="step">
         <span class="step-icon">🪄</span>
         <strong>2. Leitura automática</strong>
-        <span>Identifica turnos e turmas</span>
+        <span>Valida e organiza tudo</span>
       </div>
       <div class="step">
         <span class="step-icon">🎉</span>
@@ -285,7 +285,7 @@
     <div class="dropzone" id="dropzone">
       <span class="dropzone-icon">📊</span>
       <strong>Clique aqui ou arraste o arquivo do Urânia+ (.xlsx)</strong>
-      <span id="uraniaFileName">Nenhum arquivo selecionado ainda</span>
+      <span id="uraniaFileName">Aceita apenas "Horário - Turmas Geral" do Urânia+</span>
       <input type="file" id="uraniaInput" accept=".xlsx" />
     </div>
 
@@ -299,8 +299,8 @@
     </div>
   </div>
 
-  <script>
-    let uraniaFile = null;
+<script>
+    let parsedData = null;
 
     const dropzone = document.getElementById('dropzone');
     const uraniaInput = document.getElementById('uraniaInput');
@@ -320,10 +320,10 @@
       if (e.target.files[0]) setUraniaFile(e.target.files[0]);
     });
 
-    function setUraniaFile(file) {
-      uraniaFile = file;
-      uraniaFileName.textContent = '📄 Arquivo pronto: ' + file.name;
-      generateBtn.disabled = false;
+    function showError(msg) {
+      summaryBox.classList.add('error');
+      summaryBox.innerHTML = `<h3>⛔ Arquivo inválido</h3><p>${msg}</p>`;
+      summaryBox.style.display = 'block';
     }
 
     function cleanStr(val) {
@@ -385,54 +385,70 @@
       cell.border = thinBorder;
     }
 
-    generateBtn.addEventListener('click', async () => {
+    // Lê, valida e já mostra a prévia assim que o arquivo é enviado
+    async function setUraniaFile(file) {
+      parsedData = null;
       generateBtn.disabled = true;
-      generateBtn.textContent = '🪄 Criando sua planilha personalizada...';
       summaryBox.style.display = 'none';
       summaryBox.classList.remove('error');
 
+      if (!file.name.toLowerCase().endsWith('.xlsx')) {
+        uraniaFileName.textContent = 'Aceita apenas "Horário - Turmas Geral" do Urânia+';
+        showError('Envie apenas arquivos Excel no formato <strong>.xlsx</strong> exportados do Urânia+.');
+        return;
+      }
+
+      uraniaFileName.textContent = '⏳ Analisando arquivo: ' + file.name + '...';
+
       try {
-        // 1. Ler o arquivo do Urânia+
         const wbU = new ExcelJS.Workbook();
-        await wbU.xlsx.load(await uraniaFile.arrayBuffer());
-        const wsU = wbU.worksheets[0];
+        await wbU.xlsx.load(await file.arrayBuffer());
 
-        // Encontrar automaticamente a linha de cabeçalho que realmente contém as turmas
+        const wsU = wbU.worksheets.find(ws =>
+          ws.name.toLowerCase().includes('turmas geral') || ws.name.toLowerCase().includes('horário - turmas')
+        ) || wbU.worksheets[0];
+
+        if (!wsU) throw new Error('Planilha vazia ou corrompida.');
+
+        // Validação 1: "TURMAS" na coluna B
         let headerRow = -1;
-        let startCol = 5;
-        let maxTurmas = 0;
-
-        for (let r = 1; r <= Math.min(15, wsU.rowCount); r++) {
-          let count = 0;
-          let firstCol = -1;
-          for (let c = 2; c <= wsU.columnCount; c++) {
-            const txt = cleanStr(getCellText(wsU.getCell(r, c)));
-            if (!txt) continue;
-            const up = txt.toUpperCase();
-            if (up === 'TURMAS' || up === 'DIA' || up === 'TURNO' || up === 'HORÁRIO' || up === 'HORARIO') continue;
-            if (firstCol === -1) firstCol = c;
-            count++;
-          }
-          if (count > maxTurmas && count >= 2) {
-            maxTurmas = count;
+        for (let r = 1; r <= Math.min(5, wsU.rowCount); r++) {
+          if (cleanStr(getCellText(wsU.getCell(r, 2))).toUpperCase() === 'TURMAS') {
             headerRow = r;
-            startCol = Math.max(firstCol, 4);
+            break;
           }
         }
-
         if (headerRow === -1) {
-          throw new Error('Não encontrei as turmas. Verifique se o arquivo enviado é a exportação "Horário - Turmas Geral" do Urânia+.');
+          throw new Error('Este arquivo não é uma planilha do Urânia+. Exporte o relatório <strong>"Horário - Turmas Geral"</strong> (.xlsx) direto do Urânia+.');
         }
 
+        // Validação 2: Turmas a partir da coluna E
         const turmas = [];
-        for (let c = startCol; c <= wsU.columnCount; c++) {
+        for (let c = 5; c <= wsU.columnCount; c++) {
           const nome = cleanStr(getCellText(wsU.getCell(headerRow, c)));
-          if (nome && nome.toUpperCase() !== 'TURMAS') {
-            turmas.push({ col: c, nome });
-          }
+          if (nome) turmas.push({ col: c, nome });
+        }
+        if (!turmas.length) {
+          throw new Error('Nenhuma turma encontrada no padrão do Urânia+. Verifique se enviou o arquivo <strong>"Horário - Turmas Geral"</strong>.');
         }
 
-        // Estruturas dinâmicas
+        // Validação 3: Dias na col B e horários na col D
+        const validDaysRegex = /^(SEG|TER|QUA|QUI|SEX|SAB)/i;
+        const validTimeRegex = /^\d{1,2}:\d{2}/;
+        let foundDay = false;
+        let foundTime = false;
+
+        for (let r = headerRow + 1; r <= Math.min(headerRow + 25, wsU.rowCount); r++) {
+          const dVal = cleanStr(getCellText(wsU.getCell(r, 2))).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const tVal = cleanStr(getCellText(wsU.getCell(r, 4)));
+          if (validDaysRegex.test(dVal)) foundDay = true;
+          if (validTimeRegex.test(tVal)) foundTime = true;
+        }
+        if (!foundDay || !foundTime) {
+          throw new Error('Estrutura incompatível com o Urânia+. Envie apenas a planilha oficial <strong>"Horário - Turmas Geral"</strong> exportada do sistema Urânia+.');
+        }
+
+        // Leitura dos dados
         const turnosOrder = [];
         const daysOrder = [];
         const allTimesSet = new Set();
@@ -464,9 +480,7 @@
             turnoData.set(currentTurno, { turmasSet: new Set(), days: new Map() });
           }
           const tObj = turnoData.get(currentTurno);
-          if (!tObj.days.has(currentDay)) {
-            tObj.days.set(currentDay, []);
-          }
+          if (!tObj.days.has(currentDay)) tObj.days.set(currentDay, []);
 
           const rowCells = new Map();
           let hasAnyContent = false;
@@ -508,8 +522,50 @@
         );
         const sortedProfs = Array.from(professoresSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
         const sortedTimes = Array.from(allTimesSet);
+        const activeTurnos = turnosOrder.filter(t => turnoData.get(t)?.turmasSet.size > 0);
+        const semProf = sortedAtr.filter(x => !x.prof).length;
 
-        // 2. Criar o novo Workbook do zero
+        // Salva os dados prontos em memória
+        parsedData = {
+          turmas,
+          turnosOrder: activeTurnos,
+          daysOrder,
+          sortedAtr,
+          sortedProfs,
+          sortedTimes,
+          turnoData,
+          semProf
+        };
+
+        // Exibe a prévia IMEDIATAMENTE antes de gerar
+        uraniaFileName.textContent = '✅ Arquivo validado: ' + file.name;
+        summaryBox.innerHTML = `
+          <h3>🔎 Prévia do arquivo do Urânia+ (pronto para gerar!)</h3>
+          <ul>
+            <li>🕒 <strong>Turnos detectados:</strong> ${activeTurnos.join(', ')}</li>
+            <li>🏫 <strong>Turmas encontradas:</strong> ${turmas.length}</li>
+            <li>📋 <strong>Atribuições encontradas:</strong> ${sortedAtr.length} (${semProf} ainda sem professor)</li>
+            <li>👩‍🏫 <strong>Docentes listados:</strong> ${sortedProfs.length}</li>
+          </ul>
+        `;
+        summaryBox.style.display = 'block';
+        generateBtn.disabled = false;
+      } catch (err) {
+        uraniaFileName.textContent = 'Aceita apenas "Horário - Turmas Geral" do Urânia+';
+        showError(err.message);
+      }
+    }
+
+    // Ao clicar no botão, usa os dados já validados para montar e baixar o Excel
+    generateBtn.addEventListener('click', async () => {
+      if (!parsedData) return;
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = '🪄 Montando e baixando sua planilha...';
+
+      try {
+        const { turmas, turnosOrder, daysOrder, sortedAtr, sortedProfs, sortedTimes, turnoData, semProf } = parsedData;
+
         const wb = new ExcelJS.Workbook();
         wb.calcProperties.fullCalcOnLoad = true;
 
@@ -809,7 +865,6 @@
           indRow++;
         }
 
-        // 3. Exportar e baixar
         const outBuffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([outBuffer], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -826,9 +881,8 @@
           confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
         }
 
-        const semProf = sortedAtr.filter(x => !x.prof).length;
         summaryBox.innerHTML = `
-          <h3>🎉 Planilha universal gerada com sucesso!</h3>
+          <h3>🎉 Planilha gerada com sucesso!</h3>
           <ul>
             <li>🕒 <strong>Turnos detectados:</strong> ${turnoMeta.map(t => t.turno).join(', ')}</li>
             <li>🏫 <strong>Turmas encontradas:</strong> ${turmas.length}</li>
@@ -836,11 +890,8 @@
             <li>👩‍🏫 <strong>Docentes listados:</strong> ${sortedProfs.length}</li>
           </ul>
         `;
-        summaryBox.style.display = 'block';
       } catch (err) {
-        summaryBox.classList.add('error');
-        summaryBox.innerHTML = `<h3>😕 Ops! Algo deu errado</h3><p>${err.message}</p>`;
-        summaryBox.style.display = 'block';
+        showError(err.message);
       } finally {
         generateBtn.disabled = false;
         generateBtn.textContent = '🚀 Gerar e Baixar Planilha Automatizada';
