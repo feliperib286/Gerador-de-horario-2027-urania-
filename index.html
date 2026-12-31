@@ -748,6 +748,7 @@
             baseName,
             horName,
             lastColLet,
+            numTurmas: activeTurmas.length,
             lastRow: curRow - 1,
             rowsForIndividual
           });
@@ -784,8 +785,7 @@
           wsInd.getCell(sumRow, 4).border = thinBorder;
 
           wsInd.getCell(sumRow, 5).value = {
-            formula: `IF($B$1="",0,COUNTIF('${tm.horName}'!$B$4:$${tm.lastColLet}$${tm.lastRow},"*"&$B$1&"*"))`
-          };
+            formula: `IF($B$1="",0,COUNTIF('${tm.horName}'!$B$4:$${tm.lastColLet}$${tm.lastRow},"* - "&$B$1))`
           wsInd.getCell(sumRow, 5).font = { name: 'Calibri', size: 11, bold: true };
           wsInd.getCell(sumRow, 5).alignment = { horizontal: 'center', vertical: 'center' };
           wsInd.getCell(sumRow, 5).border = thinBorder;
@@ -851,11 +851,20 @@
             const hSrc = item.headerRowIdx;
             const dayEsc = escapeFormulaStr(item.day);
 
-            const fAula = `IF(ISNUMBER(SEARCH($B$1,'${tm.horName}'!$B${rSrc}:$${tm.lastColLet}${rSrc})),'${tm.horName}'!$B$${hSrc}:$${tm.lastColLet}$${hSrc}&" - "&'${tm.baseName}'!$B${rSrc}:$${tm.lastColLet}${rSrc},"")`;
-            const fAtpc = `IF((ATPC_Docentes!$A$2:$A$200=$B$1)*(ATPC_Docentes!$B$2:$B$200="${dayEsc}")*(ATPC_Docentes!$C$2:$C$200=$A${indRow}),"ATPC"&IF(ATPC_Docentes!$D$2:$D$200<>""," - "&ATPC_Docentes!$D$2:$D$200,""),"")`;
+           // Verifica cada sala individualmente (sem fórmula matricial = sem @) e exige nome exato após " - "
+            const aulaChecks = [];
+            for (let cIdx = 2; cIdx <= tm.numTurmas + 1; cIdx++) {
+              const cL = colLetter(cIdx);
+              aulaChecks.push(
+                `IF(RIGHT('${tm.horName}'!${cL}${rSrc},LEN($B$1)+3)=" - "&$B$1,'${tm.horName}'!${cL}$${hSrc}&" - "&'${tm.baseName}'!${cL}${rSrc},"")`
+              );
+            }
+
+            // COUNTIFS nunca gera @ no Excel
+            const fAtpc = `IF(COUNTIFS(ATPC_Docentes!$A$2:$A$200,$B$1,ATPC_Docentes!$B$2:$B$200,"${dayEsc}",ATPC_Docentes!$C$2:$C$200,$A${indRow})>0,"ATPC","")`;
 
             wsInd.getCell(indRow, 2).value = {
-              formula: `IF($B$1="","",_xlfn.TEXTJOIN(" / ",TRUE,${fAula},${fAtpc}))`
+              formula: `IF($B$1="","",_xlfn.TEXTJOIN(" / ",TRUE,${aulaChecks.join(',')},${fAtpc}))`
             };
             wsInd.getCell(indRow, 2).alignment = { horizontal: 'left', vertical: 'center', wrapText: true };
             wsInd.getCell(indRow, 2).font = { name: 'Calibri', size: 10 };
