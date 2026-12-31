@@ -1,4 +1,3 @@
-# Gerador-de-horario-2027-urania-
 # Gerador de Horário Escolar Automatizado (Urânia+ → Excel)
 
 Ferramenta web hospedada no GitHub Pages que lê a planilha **Horário - Turmas Geral** exportada do **Urânia+** e gera automaticamente um arquivo Excel pronto para gestão escolar, com **Horário Individual por Docente**, **Controle de ATPC** e **Quadro Resumo de Aulas**.
