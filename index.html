@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -130,6 +130,28 @@
     .step strong { display: block; color: var(--text); font-size: 0.88rem; }
     .step span { color: var(--muted); font-size: 0.78rem; }
 
+    .video-box {
+      margin-bottom: 1.4rem;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 0.9rem;
+      text-align: center;
+    }
+    .video-box h2 {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.6rem;
+    }
+    .video-box video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      background: #0f172a;
+      display: block;
+    }
+
     .dropzone {
       border: 3px dashed #93c5fd;
       border-radius: 18px;
@@ -201,6 +223,7 @@
       font-size: 0.8rem;
       color: var(--muted);
       font-weight: 600;
+      line-height: 1.6;
     }
 
     @keyframes popIn {
@@ -213,27 +236,6 @@
       h1 { font-size: 1.5rem; }
       .steps { grid-template-columns: 1fr; }
     }
-    .video-box {
-      margin-bottom: 1.4rem;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 0.9rem;
-      text-align: center;
-    }
-    .video-box h2 {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: 1rem;
-      color: var(--primary);
-      margin-bottom: 0.6rem;
-    }
-    .video-box video {
-      width: 100%;
-      max-height: 360px;
-      border-radius: 12px;
-      background: #0f172a;
-      display: block;
-    } 
   </style>
 </head>
 <body>
@@ -272,6 +274,14 @@
       </div>
     </div>
 
+    <div class="video-box">
+      <h2>🎬 Veja como funciona em 1 minuto</h2>
+      <video controls playsinline preload="metadata">
+        <source src="./tutorial.mp4" type="video/mp4" />
+        Seu navegador não suporta a exibição de vídeo.
+      </video>
+    </div>
+
     <div class="dropzone" id="dropzone">
       <span class="dropzone-icon">📊</span>
       <strong>Clique aqui ou arraste o arquivo do Urânia+ (.xlsx)</strong>
@@ -285,6 +295,7 @@
 
     <div class="footer-note">
       🔒 Privacidade garantida: todo o processamento acontece no seu navegador, sem enviar dados para servidores.
+      <br />Desenvolvido por Felipe Ribeiro
     </div>
   </div>
 
@@ -386,24 +397,39 @@
         await wbU.xlsx.load(await uraniaFile.arrayBuffer());
         const wsU = wbU.worksheets[0];
 
-        // Encontrar linha de cabeçalho ("TURMAS")
-        let headerRow = 2;
-        for (let r = 1; r <= Math.min(10, wsU.rowCount); r++) {
-          const rowText = [1, 2, 3, 4].map(c => cleanStr(getCellText(wsU.getCell(r, c))).toUpperCase()).join(' ');
-          if (rowText.includes('TURMA')) {
+        // Encontrar automaticamente a linha de cabeçalho que realmente contém as turmas
+        let headerRow = -1;
+        let startCol = 5;
+        let maxTurmas = 0;
+
+        for (let r = 1; r <= Math.min(15, wsU.rowCount); r++) {
+          let count = 0;
+          let firstCol = -1;
+          for (let c = 2; c <= wsU.columnCount; c++) {
+            const txt = cleanStr(getCellText(wsU.getCell(r, c)));
+            if (!txt) continue;
+            const up = txt.toUpperCase();
+            if (up === 'TURMAS' || up === 'DIA' || up === 'TURNO' || up === 'HORÁRIO' || up === 'HORARIO') continue;
+            if (firstCol === -1) firstCol = c;
+            count++;
+          }
+          if (count > maxTurmas && count >= 2) {
+            maxTurmas = count;
             headerRow = r;
-            break;
+            startCol = Math.max(firstCol, 4);
           }
         }
 
-        // Ler todas as turmas a partir da coluna 5 (E)
-        const turmas = [];
-        for (let c = 5; c <= wsU.columnCount; c++) {
-          const nome = cleanStr(getCellText(wsU.getCell(headerRow, c)));
-          if (nome) turmas.push({ col: c, nome });
+        if (headerRow === -1) {
+          throw new Error('Não encontrei as turmas. Verifique se o arquivo enviado é a exportação "Horário - Turmas Geral" do Urânia+.');
         }
-        if (!turmas.length) {
-          throw new Error('Não encontrei nenhuma turma na linha de cabeçalho do arquivo do Urânia+.');
+
+        const turmas = [];
+        for (let c = startCol; c <= wsU.columnCount; c++) {
+          const nome = cleanStr(getCellText(wsU.getCell(headerRow, c)));
+          if (nome && nome.toUpperCase() !== 'TURMAS') {
+            turmas.push({ col: c, nome });
+          }
         }
 
         // Estruturas dinâmicas
@@ -412,8 +438,6 @@
         const allTimesSet = new Set();
         const atribuicoesMap = new Map();
         const professoresSet = new Set();
-
-        // turnoData[turno] = { turmasSet: Set, days: Map<day, Array<{time, cells: Map<turma, {disc, prof, isInterval}>}>> }
         const turnoData = new Map();
 
         let currentDay = '';
@@ -551,11 +575,10 @@
           wsAtpc.getCell(r, 3).dataValidation = { type: 'list', allowBlank: true, formulae: [timesFormula] };
         }
 
-        // --- ABA 4: Horário_Individual (criada agora para ficar na frente, preenchida após as grades) ---
+        // --- ABA 4: Horário_Individual ---
         const wsInd = wb.addWorksheet('Horário_Individual');
 
         // --- ABAS DINÂMICAS POR TURNO ---
-        // Guarda metadados de cada turno para montar o Horário_Individual e o Quadro Resumo
         const turnoMeta = [];
         const maxAtrRow = Math.max(sortedAtr.length + 100, 500);
 
@@ -578,7 +601,6 @@
 
           const lastColLet = colLetter(activeTurmas.length + 1);
 
-          // Título
           [wsBase, wsHor].forEach(ws => {
             ws.mergeCells(`A1:${lastColLet}1`);
             ws.getCell('A1').value = `HORÁRIO - ${turno.toUpperCase()}`;
@@ -593,7 +615,6 @@
             const slots = tObj.days.get(day);
             if (!slots || !slots.length) continue;
 
-            // Linha do Dia
             [wsBase, wsHor].forEach(ws => {
               ws.mergeCells(`A${curRow}:${lastColLet}${curRow}`);
               ws.getCell(curRow, 1).value = day;
@@ -602,7 +623,6 @@
             });
             curRow++;
 
-            // Cabeçalho de Turmas
             const headerRowIdx = curRow;
             [wsBase, wsHor].forEach(ws => {
               ws.getCell(curRow, 1).value = 'HORÁRIO';
@@ -615,7 +635,6 @@
             });
             curRow++;
 
-            // Linhas de Horário
             for (const slot of slots) {
               wsBase.getCell(curRow, 1).value = slot.time;
               wsHor.getCell(curRow, 1).value = slot.time;
@@ -696,7 +715,6 @@
         wsInd.getCell('B1').dataValidation = { type: 'list', allowBlank: true, formulae: ['=DOCENTES!$A$2:$A$200'] };
         wsInd.getRow(1).height = 26;
 
-        // Quadro Resumo (Colunas D e E)
         wsInd.mergeCells('D1:E1');
         wsInd.getCell('D1').value = 'QUADRO RESUMO DO DOCENTE';
         styleHeader(wsInd.getCell('D1'), 'FF1F4E78', 'FFFFFFFF', 11);
@@ -719,7 +737,6 @@
         }
         const lastShiftSumRow = sumRow - 1;
 
-        // Total de Aulas
         const totalAulasRow = sumRow;
         wsInd.getCell(sumRow, 4).value = 'Total de Aulas';
         wsInd.getCell(sumRow, 5).value = { formula: `SUM(E${firstShiftSumRow}:E${lastShiftSumRow})` };
@@ -729,7 +746,6 @@
         });
         sumRow++;
 
-        // Total de ATPC
         const totalAtpcRow = sumRow;
         wsInd.getCell(sumRow, 4).value = 'Total de ATPC';
         wsInd.getCell(sumRow, 5).value = { formula: `IF($B$1="",0,COUNTIF(ATPC_Docentes!$A$2:$A$200,$B$1))` };
@@ -739,7 +755,6 @@
         });
         sumRow++;
 
-        // Total Geral
         wsInd.getCell(sumRow, 4).value = 'Total Geral (Aulas + ATPC)';
         wsInd.getCell(sumRow, 5).value = { formula: `E${totalAulasRow}+E${totalAtpcRow}` };
         [4, 5].forEach(c => {
@@ -747,7 +762,6 @@
           if (c === 4) wsInd.getCell(sumRow, c).alignment = { horizontal: 'left', vertical: 'center' };
         });
 
-        // Grade Individual (Colunas A e B)
         let indRow = 3;
         for (const tm of turnoMeta) {
           wsInd.mergeCells(`A${indRow}:B${indRow}`);
