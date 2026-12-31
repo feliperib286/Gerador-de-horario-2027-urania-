@@ -3,183 +3,349 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atualizador de Horário 2027 — Urânia+ para Excel</title>
+  <title>✨ Gerador de Horário 2027 — Urânia+ para Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     :root {
-      --primary: #1f4e78;
-      --primary-hover: #163a5a;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --mint: #10b981;
+      --pink: #ec4899;
+      --text: #1e293b;
       --muted: #64748b;
-      --border: #cbd5e1;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --warn-bg: #fef9c3;
-      --warn-text: #854d0e;
-      --err-bg: #fee2e2;
-      --err-text: #991b1b;
+      --card: #ffffff;
+      --border: #e2e8f0;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    }
 
     body {
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Bolhas decorativas suaves no fundo */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(40px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    body::before {
+      width: 320px;
+      height: 320px;
+      background: #93c5fd;
+      top: -80px;
+      left: -80px;
+    }
+    body::after {
+      width: 360px;
+      height: 360px;
+      background: #fde047;
+      bottom: -100px;
+      right: -80px;
     }
 
     .card {
+      position: relative;
+      z-index: 1;
       background: var(--card);
       width: 100%;
-      max-width: 680px;
-      border-radius: 14px;
-      padding: 2rem;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      max-width: 720px;
+      border-radius: 24px;
+      padding: 2.2rem;
+      box-shadow: 0 20px 45px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.6rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #dbeafe, #fef3c7);
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.7rem;
+      letter-spacing: 0.3px;
     }
 
     h1 {
-      font-size: 1.45rem;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.9rem;
       color: var(--primary);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
     }
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* Passo a passo lúdico */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
       margin-bottom: 1.5rem;
-      line-height: 1.45;
+    }
+
+    .step {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.84rem;
+      transition: transform 0.2s ease;
+    }
+    .step:hover { transform: translateY(-3px); }
+    .step-icon { font-size: 1.45rem; display: block; margin-bottom: 0.25rem; }
+    .step strong { display: block; color: var(--text); font-size: 0.88rem; }
+    .step span { color: var(--muted); font-size: 0.78rem; }
+
+    .status-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.25rem;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 0.45rem 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
       border-radius: 999px;
-      margin-bottom: 1.25rem;
     }
-    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .status-err { background: var(--err-bg); color: var(--err-text); }
+    .status-ok { background: #dcfce7; color: #166534; border: 1.5px solid #86efac; }
+    .status-warn { background: #fef9c3; color: #854d0e; border: 1.5px solid #fde047; }
+    .status-err { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; }
+
+    .fallback-box {
+      border: 2px dashed #fbbf24;
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      background: #fffbeb;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+    .fallback-box label {
+      display: inline-block;
+      margin-top: 0.6rem;
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      padding: 0.45rem 0.95rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      color: #b45309;
+      transition: all 0.2s;
+    }
+    .fallback-box label:hover {
+      background: #fef3c7;
+      transform: scale(1.02);
+    }
 
     .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      padding: 1.75rem 1.25rem;
+      border: 3px dashed #93c5fd;
+      border-radius: 18px;
+      padding: 2rem 1.25rem;
       text-align: center;
-      background: #f8fafc;
-      transition: border-color 0.2s, background 0.2s;
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      transition: all 0.22s ease;
       cursor: pointer;
-      margin-bottom: 1rem;
+      margin-bottom: 1.2rem;
     }
+    .dropzone:hover,
     .dropzone.dragover {
       border-color: var(--primary);
-      background: #eff6ff;
+      background: #dbeafe;
+      transform: scale(1.01);
+    }
+    .dropzone-icon {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 0.4rem;
+      transition: transform 0.25s ease;
+    }
+    .dropzone:hover .dropzone-icon {
+      transform: translateY(-4px) rotate(-4deg);
     }
     .dropzone strong {
       display: block;
-      color: var(--primary);
-      margin-bottom: 0.3rem;
-      font-size: 1rem;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
     }
     .dropzone span {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: var(--muted);
+      font-weight: 600;
     }
 
     input[type="file"] { display: none; }
 
-    .fallback-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1.25rem;
-      background: #fffbeb;
-      font-size: 0.86rem;
-    }
-    .fallback-box label {
-      display: inline-block;
-      margin-top: 0.5rem;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text);
-    }
-
     .btn {
       width: 100%;
-      padding: 0.9rem 1.2rem;
+      padding: 1rem 1.4rem;
       border: none;
-      border-radius: 8px;
-      background: var(--primary);
+      border-radius: 14px;
+      background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #10b981 100%);
+      background-size: 200% auto;
       color: #ffffff;
-      font-size: 1rem;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.12rem;
       font-weight: 600;
+      letter-spacing: 0.3px;
       cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+      transition: all 0.25s ease;
     }
-    .btn:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(16, 185, 129, 0.28);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
 
     .summary {
-      margin-top: 1.25rem;
-      padding: 1rem;
-      border-radius: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-      line-height: 1.55;
+      margin-top: 1.35rem;
+      padding: 1.15rem 1.25rem;
+      border-radius: 16px;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      font-size: 0.92rem;
+      line-height: 1.6;
       display: none;
+      animation: popIn 0.3s ease;
+    }
+    .summary.error {
+      background: #fef2f2;
+      border-color: #fca5a5;
     }
     .summary h3 {
-      font-size: 0.95rem;
-      color: var(--primary);
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.08rem;
+      color: #166534;
       margin-bottom: 0.4rem;
     }
-    .summary ul { padding-left: 1.2rem; }
+    .summary.error h3 { color: #991b1b; }
+    .summary ul { padding-left: 1.25rem; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 1.4rem; }
+      h1 { font-size: 1.5rem; }
+      .steps { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Gerador de Horário 2027 (Urânia+ &rarr; Excel)</h1>
-    <p class="subtitle">
-      Envie a planilha <strong>Horário - Turmas Geral</strong> exportada do Urânia+.
-      O sistema atualiza automaticamente as abas de atribuição, docentes e grades mantendo
-      todas as fórmulas de <strong>Horário Individual</strong>, <strong>ATPC</strong> e <strong>Quadro Resumo</strong>.
-    </p>
+    <div class="header">
+      <div class="badge">✨ Gestão Escolar Descomplicada • 2027</div>
+      <h1>🗓️ Gerador de Horário Mágico</h1>
+      <p class="subtitle">
+        Transforme a planilha <strong>Horário - Turmas Geral</strong> do Urânia+ em um Excel
+        automatizado com <strong>Horário Individual</strong>, <strong>ATPC</strong> e <strong>Quadro Resumo</strong> em segundos!
+      </p>
+    </div>
 
-    <div id="templateStatus" class="status-pill status-warn">
-      Verificando modelo_horario_2027.xlsx no repositório...
+    <div class="steps">
+      <div class="step">
+        <span class="step-icon">📤</span>
+        <strong>1. Envie o Urânia+</strong>
+        <span>Arquivo .xlsx geral</span>
+      </div>
+      <div class="step">
+        <span class="step-icon">🪄</span>
+        <strong>2. Mágica local</strong>
+        <span>Tudo no seu navegador</span>
+      </div>
+      <div class="step">
+        <span class="step-icon">🎉</span>
+        <strong>3. Baixe pronto!</strong>
+        <span>Com ATPC e resumo</span>
+      </div>
+    </div>
+
+    <div class="status-wrapper">
+      <div id="templateStatus" class="status-pill status-warn">
+        ⏳ Procurando modelo_horario_2027.xlsx...
+      </div>
     </div>
 
     <div id="fallbackBox" class="fallback-box" style="display: none;">
-      <strong>Modelo não carregado automaticamente</strong> (normal ao abrir o HTML fora do GitHub Pages).
-      Selecione o arquivo <code>modelo_horario_2027.xlsx</code> manualmente:<br />
-      <label for="templateInput">Selecionar modelo (.xlsx)</label>
+      <strong>💡 Modo local detectado!</strong> Selecione o arquivo <code>modelo_horario_2027.xlsx</code> manualmente:<br />
+      <label for="templateInput">📂 Escolher modelo (.xlsx)</label>
       <input type="file" id="templateInput" accept=".xlsx" />
-      <span id="templateFileName" style="margin-left: 8px; color: var(--muted);"></span>
+      <div id="templateFileName" style="margin-top: 6px; color: var(--muted); font-weight: 700;"></div>
     </div>
 
     <div class="dropzone" id="dropzone">
-      <strong>Clique ou arraste o arquivo do Urânia+ (.xlsx)</strong>
-      <span id="uraniaFileName">Nenhum arquivo selecionado</span>
+      <span class="dropzone-icon">📊</span>
+      <strong>Clique aqui ou arraste o arquivo do Urânia+ (.xlsx)</strong>
+      <span id="uraniaFileName">Nenhum arquivo selecionado ainda</span>
       <input type="file" id="uraniaInput" accept=".xlsx" />
     </div>
 
-    <button class="btn" id="generateBtn" disabled>Gerar e Baixar Planilha 2027</button>
+    <button class="btn" id="generateBtn" disabled>🚀 Gerar e Baixar Planilha 2027</button>
 
     <div class="summary" id="summaryBox"></div>
+
+    <div class="footer-note">
+      🔒 Privacidade garantida: seus dados não são enviados para nenhum servidor.
+    </div>
   </div>
 
   <script>
@@ -198,18 +364,17 @@
     const generateBtn = document.getElementById('generateBtn');
     const summaryBox = document.getElementById('summaryBox');
 
-    // Carrega o modelo automaticamente do GitHub Pages
     async function loadTemplateFromRepo() {
       try {
         const res = await fetch(TEMPLATE_PATH);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         templateBuffer = await res.arrayBuffer();
         templateStatus.className = 'status-pill status-ok';
-        templateStatus.textContent = 'Modelo base carregado automaticamente (modelo_horario_2027.xlsx)';
+        templateStatus.textContent = '✅ Modelo base pronto! (modelo_horario_2027.xlsx)';
         updateButtonState();
       } catch (err) {
         templateStatus.className = 'status-pill status-warn';
-        templateStatus.textContent = 'Selecione o modelo base abaixo para continuar';
+        templateStatus.textContent = '📂 Selecione o modelo base abaixo para começar';
         fallbackBox.style.display = 'block';
       }
     }
@@ -222,9 +387,9 @@
       const file = e.target.files[0];
       if (!file) return;
       templateBuffer = await file.arrayBuffer();
-      templateFileName.textContent = file.name;
+      templateFileName.textContent = '✅ ' + file.name;
       templateStatus.className = 'status-pill status-ok';
-      templateStatus.textContent = 'Modelo base carregado: ' + file.name;
+      templateStatus.textContent = '✅ Modelo base carregado!';
       updateButtonState();
     });
 
@@ -242,11 +407,10 @@
 
     function setUraniaFile(file) {
       uraniaFile = file;
-      uraniaFileName.textContent = 'Arquivo selecionado: ' + file.name;
+      uraniaFileName.textContent = '📄 Arquivo pronto: ' + file.name;
       updateButtonState();
     }
 
-    // Utilitários de texto
     function cleanStr(val) {
       if (val === null || val === undefined) return '';
       return String(val).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
@@ -267,27 +431,20 @@
       const raw = getCellText(cell).replace(/\u00a0/g, ' ').trim();
       if (!raw || raw.toLowerCase() === 'intervalo') return { disc: '', prof: '' };
       const lines = raw.split(/\r?\n/).map(cleanStr).filter(Boolean);
-      return {
-        disc: lines[0] || '',
-        prof: lines[1] || ''
-      };
+      return { disc: lines[0] || '', prof: lines[1] || '' };
     }
 
-    // Mapeia o cabeçalho do Urânia+ para a turma e coluna exata na Grade_Base
     function mapUraniaHeader(rawHeader) {
       const h = cleanStr(rawHeader).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-      // Ensino Fundamental II — Manhã (Intervalo 09:30, colunas B..E = 2..5)
       if (h.includes('6') && h.includes('ANO A')) return { turma: '6° ANO A', turno: 'M', grupo: 'M_0930', col: 2 };
       if (h.includes('7') && h.includes('ANO A')) return { turma: '7° ANO A', turno: 'M', grupo: 'M_0930', col: 3 };
       if (h.includes('8') && h.includes('ANO A')) return { turma: '8° ANO A', turno: 'M', grupo: 'M_0930', col: 4 };
       if (h.includes('9') && h.includes('ANO A')) return { turma: '9° ANO A', turno: 'M', grupo: 'M_0930', col: 5 };
 
-      // Ensino Médio — Intervalo 09:30 (colunas F..G = 6..7)
       if (h.includes('3') && h.includes('SERIE B') && h.includes('ADM')) return { turma: '3ª SÉRIE B ADM', turno: 'M', grupo: 'M_0930', col: 6 };
       if (h.includes('3') && h.includes('SERIE C') && h.includes('LOG')) return { turma: '3ª SÉRIE C LOG', turno: 'M', grupo: 'M_0930', col: 7 };
 
-      // Ensino Médio — Intervalo 10:20 (colunas I..N = 9..14)
       if (h.includes('1') && h.includes('SERIE A')) return { turma: '1ª SÉRIE A', turno: 'M', grupo: 'M_1020', col: 9 };
       if (h.includes('1') && h.includes('SERIE B') && h.includes('LOG')) return { turma: '1ª SÉRIE B LOG', turno: 'M', grupo: 'M_1020', col: 10 };
       if (h.includes('1') && h.includes('SERIE C') && h.includes('LOG')) return { turma: '1ª SÉRIE C LOG', turno: 'M', grupo: 'M_1020', col: 11 };
@@ -295,13 +452,11 @@
       if (h.includes('2') && h.includes('SERIE B')) return { turma: '2ª SÉRIE B', turno: 'M', grupo: 'M_1020', col: 13 };
       if (h.includes('3') && h.includes('SERIE A')) return { turma: '3ª SÉRIE A', turno: 'M', grupo: 'M_1020', col: 14 };
 
-      // Ensino Fundamental II — Tarde (Intervalo 14:40, colunas B..E = 2..5)
       if (h.includes('6') && h.includes('ANO B')) return { turma: '6° ANO B', turno: 'T', grupo: 'T_1440', col: 2 };
       if (h.includes('6') && h.includes('ANO C')) return { turma: '6° ANO C', turno: 'T', grupo: 'T_1440', col: 3 };
       if (h.includes('7') && h.includes('ANO B')) return { turma: '7° ANO B', turno: 'T', grupo: 'T_1440', col: 4 };
       if (h.includes('7') && h.includes('ANO C')) return { turma: '7° ANO C', turno: 'T', grupo: 'T_1440', col: 5 };
 
-      // Ensino Fundamental II — Tarde (Intervalo 15:30, colunas G..J = 7..10)
       if (h.includes('8') && h.includes('ANO B')) return { turma: '8° ANO B', turno: 'T', grupo: 'T_1530', col: 7 };
       if (h.includes('8') && h.includes('ANO C')) return { turma: '8° ANO C', turno: 'T', grupo: 'T_1530', col: 8 };
       if (h.includes('9') && h.includes('ANO B')) return { turma: '9° ANO B', turno: 'T', grupo: 'T_1530', col: 9 };
@@ -312,16 +467,15 @@
 
     generateBtn.addEventListener('click', async () => {
       generateBtn.disabled = true;
-      generateBtn.textContent = 'Processando planilhas...';
+      generateBtn.textContent = '🪄 Fazendo a mágica... aguarde!';
       summaryBox.style.display = 'none';
+      summaryBox.classList.remove('error');
 
       try {
-        // 1. Ler Urânia+
         const wbUrania = new ExcelJS.Workbook();
         await wbUrania.xlsx.load(await uraniaFile.arrayBuffer());
         const wsU = wbUrania.worksheets[0];
 
-        // Descobrir linha inicial de cada dia (Seg..Sex) na coluna B
         const dayNames = ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
         const dayStarts = [];
         for (let r = 1; r <= wsU.rowCount; r++) {
@@ -331,148 +485,7 @@
           }
         }
         if (dayStarts.length !== 5) {
-          throw new Error('Não foi possível localizar os 5 dias da semana (Seg a Sex) na coluna B do arquivo do Urânia+.');
+          throw new Error('Não encontrei os 5 dias da semana (Seg a Sex) na coluna B do arquivo do Urânia+.');
         }
 
-        // Mapear colunas das turmas (linha 2)
-        const colMappings = [];
-        const unmappedHeaders = [];
-        for (let c = 5; c <= wsU.columnCount; c++) {
-          const headerText = cleanStr(getCellText(wsU.getCell(2, c)));
-          if (!headerText) continue;
-          const mapped = mapUraniaHeader(headerText);
-          if (mapped) {
-            colMappings.push({ uCol: c, ...mapped });
-          } else {
-            unmappedHeaders.push(headerText);
-          }
-        }
-
-        // Extrair aulas, atribuições e professores
-        const schedM = Array.from({ length: 5 }, () => Array.from({ length: 7 }, () => ({})));
-        const schedT = Array.from({ length: 5 }, () => Array.from({ length: 7 }, () => ({})));
-        const atribuicoesMap = new Map();
-        const professoresSet = new Set();
-
-        const offsetsByGroup = {
-          M_0930: { 0: 0, 1: 1, 2: 2, 4: 4, 5: 6, 6: 7 },
-          M_1020: { 0: 0, 1: 1, 2: 2, 3: 3, 5: 6, 6: 7 },
-          T_1440: { 0: 8, 1: 9, 3: 11, 4: 13, 5: 14, 6: 15 },
-          T_1530: { 0: 8, 1: 9, 2: 10, 4: 13, 5: 14, 6: 15 }
-        };
-
-        dayStarts.forEach((r0, dIdx) => {
-          for (const m of colMappings) {
-            const mapOff = offsetsByGroup[m.grupo];
-            for (const [gbOffStr, uOff] of Object.entries(mapOff)) {
-              const gbOff = Number(gbOffStr);
-              const { disc, prof } = parseUraniaCell(wsU.getCell(r0 + uOff, m.uCol));
-              if (!disc) continue;
-
-              if (m.turno === 'M') schedM[dIdx][gbOff][m.col] = disc;
-              else schedT[dIdx][gbOff][m.col] = disc;
-
-              const key = `${m.turma}|||${disc}`;
-              if (!atribuicoesMap.has(key) || (prof && !atribuicoesMap.get(key).prof)) {
-                atribuicoesMap.set(key, { turma: m.turma, disc, prof });
-              }
-              if (prof) professoresSet.add(prof);
-            }
-          }
-        });
-
-        // 2. Carregar Modelo Base (clonando o buffer)
-        const wbModelo = new ExcelJS.Workbook();
-        await wbModelo.xlsx.load(templateBuffer.slice(0));
-        wbModelo.calcProperties.fullCalcOnLoad = true;
-
-        // 3. Atualizar aba Atribuição
-        const wsAtr = wbModelo.getWorksheet('Atribuição');
-        for (let r = 2; r <= Math.max(wsAtr.rowCount, 499); r++) {
-          wsAtr.getCell(r, 1).value = null;
-          wsAtr.getCell(r, 2).value = null;
-          wsAtr.getCell(r, 3).value = null;
-        }
-        const sortedAtr = Array.from(atribuicoesMap.values()).sort((a, b) =>
-          a.turma.localeCompare(b.turma, 'pt-BR') || a.disc.localeCompare(b.disc, 'pt-BR')
-        );
-        sortedAtr.forEach((item, idx) => {
-          const r = idx + 2;
-          wsAtr.getCell(r, 1).value = item.turma;
-          wsAtr.getCell(r, 2).value = item.disc;
-          wsAtr.getCell(r, 3).value = item.prof || null;
-        });
-
-        // 4. Atualizar aba DOCENTES
-        const wsDoc = wbModelo.getWorksheet('DOCENTES');
-        for (let r = 2; r <= Math.max(wsDoc.rowCount, 100); r++) {
-          wsDoc.getCell(r, 1).value = null;
-        }
-        const sortedProfs = Array.from(professoresSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-        sortedProfs.forEach((prof, idx) => {
-          wsDoc.getCell(idx + 2, 1).value = prof;
-        });
-
-        // 5. Atualizar Grade_Base_Manhã
-        const wsGBM = wbModelo.getWorksheet('Grade_Base_Manhã');
-        const manhaHeaderRows = [3, 12, 21, 30, 39];
-        const manhaCols = [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14];
-        manhaHeaderRows.forEach((hRow, dIdx) => {
-          for (const col of manhaCols) {
-            for (let off = 0; off < 7; off++) {
-              if ((col <= 7 && off === 3) || (col >= 9 && off === 4)) continue; // Pula intervalos
-              wsGBM.getCell(hRow + 1 + off, col).value = schedM[dIdx][off][col] || null;
-            }
-          }
-        });
-
-        // 6. Atualizar Grade_Base_Tarde
-        const wsGBT = wbModelo.getWorksheet('Grade_Base_Tarde');
-        const tardeDayStarts = [4, 12, 20, 30, 38];
-        const tardeCols = [2, 3, 4, 5, 7, 8, 9, 10];
-        tardeDayStarts.forEach((rStart, dIdx) => {
-          for (const col of tardeCols) {
-            for (let off = 0; off < 7; off++) {
-              if ((col <= 5 && off === 2) || (col >= 7 && off === 3)) continue; // Pula intervalos
-              wsGBT.getCell(rStart + off, col).value = schedT[dIdx][off][col] || null;
-            }
-          }
-        });
-
-        // 7. Exportar e baixar arquivo final
-        const outBuffer = await wbModelo.xlsx.writeBuffer();
-        const blob = new Blob([outBuffer], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        });
-        const hoje = new Date().toISOString().slice(0, 10);
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `HORARIO_AUTOMATIZADO_2027_${hoje}.xlsx`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        const semProf = sortedAtr.filter(x => !x.prof).length;
-        summaryBox.innerHTML = `
-          <h3>Planilha gerada com sucesso!</h3>
-          <ul>
-            <li><strong>Turmas mapeadas:</strong> ${colMappings.length}</li>
-            <li><strong>Atribuições importadas:</strong> ${sortedAtr.length} (${semProf} ainda sem professor)</li>
-            <li><strong>Docentes listados:</strong> ${sortedProfs.length}</li>
-            ${unmappedHeaders.length ? `<li style="color:#854d0e;"><strong>Colunas ignoradas:</strong> ${unmappedHeaders.join(', ')}</li>` : ''}
-          </ul>
-        `;
-        summaryBox.style.display = 'block';
-      } catch (err) {
-        summaryBox.innerHTML = `<h3 style="color:#991b1b;">Erro ao processar arquivo</h3><p>${err.message}</p>`;
-        summaryBox.style.display = 'block';
-      } finally {
-        generateBtn.disabled = false;
-        generateBtn.textContent = 'Gerar e Baixar Planilha 2027';
-      }
-    });
-
-    loadTemplateFromRepo();
-  </script>
-</body>
-</html>
+        const col
